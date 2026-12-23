@@ -1248,6 +1248,9 @@
       "kessel_o2_sollwert": {
         "name": "Kessel O2 Sollwert"
       },
+      "kessel_puffer_ladegrad": {
+        "name": "Kessel Puffer-Ladegrad"
+      },
       "kessel_restlaufzeit_wartung": {
         "name": "Kessel Restlaufzeit Wartung"
       },
@@ -1883,6 +1886,9 @@
           "3x230v": "3x230V",
           "3x400v": "3x400V"
         }
+      },
+      "systemwarnungen": {
+        "name": "Systemwarnungen"
       },
       "ww1_anforderung_abnehmer": {
         "name": "WW1 Anforderung Abnehmer"
