@@ -11,7 +11,6 @@ from __future__ import annotations
 
 __all__ = ["HdgBaseEntity", "HdgNodeEntity"]
 
-import logging
 from typing import Any, cast
 
 from homeassistant.core import callback
@@ -28,19 +27,19 @@ from .const import (
     DEFAULT_NAME,
     DEFAULT_SOURCE_TIMEZONE,
     DOMAIN,
-    ENTITY_DETAIL_LOGGER_NAME,
     HDG_UNAVAILABLE_STRINGS,
-    LIFECYCLE_LOGGER_NAME,
+    MANUFACTURER,
+    MODEL,
 )
 from .coordinator import HdgDataUpdateCoordinator
-from .helpers.logging_utils import format_for_log
+from .helpers.logging_utils import (
+    _ENTITY_DETAIL_LOGGER,
+    _LIFECYCLE_LOGGER,
+    format_for_log,
+)
 from .helpers.parsers import parse_sensor_value
 from .helpers.string_utils import normalize_unique_id_component, strip_hdg_node_suffix
 from .models import SensorDefinition
-
-_LOGGER = logging.getLogger(DOMAIN)
-_ENTITY_DETAIL_LOGGER = logging.getLogger(ENTITY_DETAIL_LOGGER_NAME)
-_LIFECYCLE_LOGGER = logging.getLogger(LIFECYCLE_LOGGER_NAME)
 
 
 class HdgBaseEntity(CoordinatorEntity[HdgDataUpdateCoordinator]):
@@ -105,8 +104,8 @@ class HdgBaseEntity(CoordinatorEntity[HdgDataUpdateCoordinator]):
         return DeviceInfo(
             identifiers={(DOMAIN, device_identifier)},
             name=device_name,
-            manufacturer="HDG Bavaria GmbH",
-            model="Boiler Control",
+            manufacturer=MANUFACTURER,
+            model=MODEL,
             configuration_url=config_url,
         )
 
@@ -155,6 +154,10 @@ class HdgNodeEntity(HdgBaseEntity):
         self._entity_definition = entity_definition
         self._node_id = strip_hdg_node_suffix(self._entity_definition["hdg_node_id"])
 
+        # EntityDescription has no ha_platform attribute, so this always
+        # resolves to "sensor", also for number/select entities. Intentional:
+        # every existing registry unique_id ends in "_sensor"; changing the
+        # suffix would orphan them and needs a breaking-change release.
         base_id = description.translation_key or description.key
         platform = getattr(description, "ha_platform", "sensor")
         unique_id_suffix = f"{base_id}_{platform}"
@@ -173,20 +176,21 @@ class HdgNodeEntity(HdgBaseEntity):
         if hasattr(description, "icon"):
             self._attr_icon = description.icon
 
-        component_group = self._entity_definition.get("component_group")
-        if (
-            isinstance(component_group, str)
-            and component_group in COMPONENT_GROUP_OPTIONS
-        ):
-            self._attr_entity_registry_enabled_default = component_group_enabled(
-                coordinator.entry.options, component_group
-            )
-        else:
-            enabled_default = self._entity_definition.get(
-                "entity_registry_enabled_default"
-            )
-            if enabled_default is not None:
-                self._attr_entity_registry_enabled_default = enabled_default
+        # get_sensor_definitions injects component_group_enabled(options,
+        # group) into every grouped definition, so the definition value is
+        # the resolution point; the options read is only a fallback.
+        enabled_default = self._entity_definition.get("entity_registry_enabled_default")
+        if enabled_default is None:
+            component_group = self._entity_definition.get("component_group")
+            if (
+                isinstance(component_group, str)
+                and component_group in COMPONENT_GROUP_OPTIONS
+            ):
+                enabled_default = component_group_enabled(
+                    coordinator.entry.options, component_group
+                )
+        if enabled_default is not None:
+            self._attr_entity_registry_enabled_default = enabled_default
 
     async def async_added_to_hass(self) -> None:
         """Handle entity being added to Home Assistant."""
@@ -325,12 +329,3 @@ class HdgNodeEntity(HdgBaseEntity):
             value=value,
             entity_name_for_log=self.name or str(self.entity_id),
         )
-
-    def _get_enum_key_from_value(self, raw_value: Any) -> str | None:
-        """Get the enum key for a given raw value."""
-        options = self._entity_definition.get("options")
-        if isinstance(options, dict):
-            for key, value in options.items():
-                if value == raw_value:
-                    return key
-        return None

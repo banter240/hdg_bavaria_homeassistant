@@ -4,7 +4,6 @@ from __future__ import annotations
 
 __all__ = ["HdgEntityRegistry"]
 
-import logging
 from collections.abc import Iterable
 from itertools import groupby
 from typing import Final, TYPE_CHECKING
@@ -12,14 +11,10 @@ from typing import Final, TYPE_CHECKING
 if TYPE_CHECKING:
     from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN, LIFECYCLE_LOGGER_NAME
+from .helpers.entity_registry_utils import strip_platform_suffix
+from .helpers.logging_utils import _LIFECYCLE_LOGGER, _LOGGER
 from .helpers.string_utils import strip_hdg_node_suffix
 from .models import NodeGroupPayload, PollingGroupStaticDefinition, SensorDefinition
-
-_LOGGER = logging.getLogger(DOMAIN)
-_LIFECYCLE_LOGGER = logging.getLogger(LIFECYCLE_LOGGER_NAME)
-
-_PLATFORM_SUFFIXES: Final = ["_sensor", "_number", "_select"]
 
 
 class HdgEntityRegistry:
@@ -126,10 +121,6 @@ class HdgEntityRegistry:
         """Remove a single trailing 'T' if present, otherwise leave unchanged."""
         return node_id[:-1] if node_id.endswith("T") else node_id
 
-    def get_polling_group_order(self) -> list[str]:
-        """Return the ordered list of polling group keys."""
-        return self._polling_group_order
-
     def get_polling_group_payloads(self) -> dict[str, NodeGroupPayload]:
         """Return the dynamically generated HDG node payloads."""
         return self._hdg_node_payloads
@@ -138,16 +129,20 @@ class HdgEntityRegistry:
         """Return an entity definition by its HDG node ID."""
         return self._entities_by_node_id.get(node_id)
 
-    def get_writable_entity_definitions(self) -> list[SensorDefinition]:
-        """Return a list of all writable entity definitions."""
-        return self._writable_entities
-
     def get_entities_for_platform(self, platform: str) -> dict[str, SensorDefinition]:
         """Return a dictionary of entity definitions for a given platform."""
         return {
             key: definition
             for key, definition in self._sensor_definitions.items()
             if definition.get("ha_platform") == platform
+        }
+
+    def get_component_groups(self) -> dict[str, str]:
+        """Return entity_key -> component_group for all grouped definitions."""
+        return {
+            key: group
+            for key, definition in self._sensor_definitions.items()
+            if (group := definition.get("component_group"))
         }
 
     def get_settable_number_definition_by_base_node_id(
@@ -186,17 +181,11 @@ class HdgEntityRegistry:
     def resolve_node_id_from_entity_entry(self, entry: er.RegistryEntry) -> str | None:
         """Return canonical node_id for a registry entry, or None."""
         # unique_id: "hdg_boiler::{device}::{key}_{platform}"
-        parts = entry.unique_id.split("::")
-        if len(parts) != 3:
+        key = strip_platform_suffix(entry.unique_id)
+        if key is None:
             return None
 
-        suffix = parts[2]
-        for plat in _PLATFORM_SUFFIXES:
-            if suffix.endswith(plat):
-                suffix = suffix[: -len(plat)]
-                break
-
-        node_id = self.get_node_id_by_key(suffix)
+        node_id = self.get_node_id_by_key(key)
         return strip_hdg_node_suffix(node_id) if node_id else None
 
     def get_default_active_node_ids(self) -> set[str]:

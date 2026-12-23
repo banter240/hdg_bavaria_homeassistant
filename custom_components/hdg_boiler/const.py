@@ -13,7 +13,7 @@ __all__: Final[list[str]] = [
     "DOMAIN",
     "DEFAULT_NAME",
     "MANUFACTURER",
-    "MODEL_PREFIX",
+    "MODEL",
     "UNIT_MASS_TONNES",
     "CONF_DEVICE_ALIAS",
     "CONF_HOST_IP",
@@ -101,20 +101,16 @@ __all__: Final[list[str]] = [
     "HDG_DATETIME_SPECIAL_TEXT",
     "KNOWN_HDG_API_SETTER_SUFFIXES",
     "HDG_PRIMARY_NODE_SUFFIX",
-    "INITIAL_REFRESH_API_TIMEOUT_OVERRIDE",
     "POST_INITIAL_REFRESH_COOLDOWN_S",
-    "INITIAL_SEQUENTIAL_INTER_GROUP_DELAY_S",
-    "SET_NODE_COOLDOWN_S",
     "DEFAULT_SET_VALUE_DEBOUNCE_DELAY_S",
     "MIN_SCAN_INTERVAL",
     "MAX_SCAN_INTERVAL",
     "scan_interval_option_key",
     "resolve_scan_interval_seconds",
     "component_group_enabled",
+    "puffer_node_id_is_set",
     "MAX_CONCURRENT_POLL_REQUESTS",
     "OPTIMISTIC_GRACE_PERIOD_S",
-    "COORDINATOR_MAX_CONSECUTIVE_FAILURES_BEFORE_FALLBACK",
-    "FALLBACK_PING_INTERVAL_S",
     "POLLING_RETRY_INITIAL_DELAY_S",
     "POLLING_RETRY_MAX_DELAY_S",
     "POLLING_RETRY_BACKOFF_FACTOR",
@@ -144,7 +140,7 @@ UNIT_MASS_TONNES: Final[str] = getattr(UnitOfMass, "TONNES", "t")
 DOMAIN: Final[str] = "hdg_boiler"
 DEFAULT_NAME: Final[str] = "HDG Boiler"
 MANUFACTURER: Final[str] = "HDG Bavaria GmbH"
-MODEL_PREFIX: Final[str] = "HDG"
+MODEL: Final[str] = "Boiler Control"
 
 
 CONF_DEVICE_ALIAS: Final[str] = "device_alias"
@@ -208,6 +204,12 @@ PUFFER_MITTE_NODE_MAP: Final[dict[str, str]] = {
     "puffer_temperatur_mitte_oben": CONF_PUFFER_MITTE_OBEN_NODE_ID,
     "puffer_temperatur_mitte_unten": CONF_PUFFER_MITTE_UNTEN_NODE_ID,
 }
+
+
+def puffer_node_id_is_set(raw: Any) -> bool:
+    """Whether a puffer Mitte node-id option carries a usable value."""
+    return bool(raw) and bool(str(raw).strip())
+
 
 COMPONENT_GROUP_OPTIONS: Final[dict[str, tuple[str, bool]]] = {
     "ww1": (CONF_ENABLE_WW1, DEFAULT_ENABLE_WW1),
@@ -292,10 +294,7 @@ KNOWN_HDG_API_SETTER_SUFFIXES: Final[set[str]] = {"T", "U", "V", "W", "X", "Y"}
 HDG_PRIMARY_NODE_SUFFIX: Final[str] = "T"
 
 
-INITIAL_REFRESH_API_TIMEOUT_OVERRIDE: Final[float] = 30.0
 POST_INITIAL_REFRESH_COOLDOWN_S: Final[float] = 5.0
-INITIAL_SEQUENTIAL_INTER_GROUP_DELAY_S: Final[float] = 0.5
-SET_NODE_COOLDOWN_S: Final[float] = 2.0
 DEFAULT_SET_VALUE_DEBOUNCE_DELAY_S: Final[float] = 2.0
 
 MIN_SCAN_INTERVAL: Final[int] = 15
@@ -315,8 +314,6 @@ MAX_CONCURRENT_POLL_REQUESTS: Final[int] = 5
 
 OPTIMISTIC_GRACE_PERIOD_S: Final[float] = 30.0
 
-COORDINATOR_MAX_CONSECUTIVE_FAILURES_BEFORE_FALLBACK: Final[int] = 3
-FALLBACK_PING_INTERVAL_S: Final[int] = 30
 POLLING_RETRY_INITIAL_DELAY_S: Final[float] = 60.0
 POLLING_RETRY_MAX_DELAY_S: Final[float] = 300.0
 POLLING_RETRY_BACKOFF_FACTOR: Final[float] = 2.0
