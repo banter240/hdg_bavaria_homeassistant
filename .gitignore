@@ -190,5 +190,14 @@ testing_config/
 dev
 local
 
-# AI Workspace (private, via ai-core)
+# AI workspace (private)
 dev/
+
+# AI workspace (not project source)
+opencode.jsonc
+
+# AI workspace (not project source)
+.lumo
+
+# Git worktrees (local checkouts, never push them)
+.worktrees/
