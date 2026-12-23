@@ -25,13 +25,13 @@ INT32_INVALID = 0x80000000
 
 UNKNOWN = "Unbekannt"
 
-# Read ranges per poll group: (start, count). 1014 is undefined and never
-# read. All ranges are defined in the document.
 REGISTER_GROUPS: dict[str, tuple[tuple[int, int], ...]] = {
-    # fast: temperatures, flow, compressor, power, COP, energy counters
-    "fast": ((1004, 10), (1020, 4)),
+    # fast: temperatures, flow, compressor, power, COP, energy counters;
+    # wp_status rides along so the start counter catches stops shorter
+    # than the medium interval
+    "fast": ((1002, 1), (1004, 10), (1020, 4)),
     # medium: status, operating state, faults, request, heating element
-    "medium": ((1000, 4), (1015, 5)),
+    "medium": ((1000, 2), (1003, 1), (1015, 5)),
     # slow: controller general (outside temperature, mode)
     "slow": ((0, 5),),
 }
@@ -99,8 +99,8 @@ class Reg:
 
     key: str
     address: int
-    kind: str  # I16 | U16 | I32
-    div: int = 1  # divisor: 1, 10, 100
+    kind: str
+    div: int = 1
     enum: str | None = None
 
 

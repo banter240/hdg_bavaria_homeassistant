@@ -23,6 +23,7 @@ from .const import (
     CONF_CONNECT_TIMEOUT,
     CONF_HOST_IP,
     CONF_LOG_LEVEL_THRESHOLD_FOR_CONNECTION_ERRORS,
+    CONF_MODBUS_HOST,
     CONF_MODBUS_INT32_ORDER,
     CONF_MODBUS_PORT,
     CONF_MODBUS_SLAVE_ID,
@@ -114,6 +115,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: HdgConfigEntry) -> bool:
         DEFAULT_LOG_LEVEL_THRESHOLD_FOR_CONNECTION_ERRORS,
     )
 
+    a18_side_channel: HdgA18SideChannel | None = None
+    if entry.options.get(CONF_ENABLE_A18_MODBUS):
+        modbus_host = (
+            str(entry.options.get(CONF_MODBUS_HOST) or "").strip()
+            or entry.data[CONF_HOST_IP]
+        )
+        a18_side_channel = HdgA18SideChannel(
+            hass,
+            modbus_host,
+            # The number selector hands floats (502.0, 1.0) to the options;
+            # the client packs the unit id into a byte, so ints are required.
+            int(entry.options.get(CONF_MODBUS_PORT, DEFAULT_MODBUS_PORT)),
+            int(entry.options.get(CONF_MODBUS_SLAVE_ID, DEFAULT_MODBUS_SLAVE_ID)),
+            entry.options.get(CONF_MODBUS_INT32_ORDER, DEFAULT_MODBUS_INT32_ORDER),
+            entry.entry_id,
+        )
+        await a18_side_channel.async_load_state()
+
     try:
         coordinator = await async_create_and_refresh_coordinator(
             hass,
@@ -122,21 +141,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HdgConfigEntry) -> bool:
             entry,
             log_level_threshold,
             hdg_entity_registry,
+            a18_side_channel=a18_side_channel,
         )
     except ConfigEntryNotReady:
         await api_access_manager.stop()
         return False
-
-    if entry.options.get(CONF_ENABLE_A18_MODBUS):
-        coordinator.a18_side_channel = HdgA18SideChannel(
-            hass,
-            entry.data[CONF_HOST_IP],
-            entry.options.get(CONF_MODBUS_PORT, DEFAULT_MODBUS_PORT),
-            entry.options.get(CONF_MODBUS_SLAVE_ID, DEFAULT_MODBUS_SLAVE_ID),
-            entry.options.get(CONF_MODBUS_INT32_ORDER, DEFAULT_MODBUS_INT32_ORDER),
-            entry.entry_id,
-        )
-        await coordinator.a18_side_channel.async_load_state()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
         "coordinator": coordinator,
