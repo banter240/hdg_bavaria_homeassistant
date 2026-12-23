@@ -1,11 +1,10 @@
 # Home Assistant quality scale readiness tracker.
 #
-# Audited 2026-11-15 against the scale definition
-# (https://www.home-assistant.io/docs/quality_scale/) and the actual
-# codebase: every entry cites its evidence. Tiers stack (a tier requires
-# all rules of the tiers below), so per-item notes matter more than tier
-# status. Custom integrations never carry an official badge (Core-only);
-# this file keeps the gaps visible.
+# Checked against https://www.home-assistant.io/docs/quality_scale/ :
+# every entry cites its evidence. Tiers stack (a tier requires all rules
+# of the tiers below), so per-item notes matter more than tier status.
+# Custom integrations never carry an official badge (Core-only); this
+# file keeps the gaps visible.
 
 scale:
   bronze:
@@ -21,7 +20,7 @@ scale:
     notes:
       reliability_patterns: done  # coordinator, group backoff, retry queue, start-counter store
       reauth: na  # the WebControl exposes no authentication
-      codeowners: done  # @banter240, active, alphas field-tested on live plants
+      codeowners: done  # @banter240, active, field-tested on real installations
       user_facing_docs: done  # README Entities & Controls, services, known constraints
       # restart-availability issue from alpha.5 fixed in d4732d3 (side channel
       # attaches before the first refresh)

@@ -102,10 +102,6 @@ from .const import (
 from .helpers.logging_utils import _LOGGER, note_host_secret
 from .helpers.network_utils import async_execute_icmp_ping, prepare_base_url
 
-# ---------------------------------------------------------------------------
-# Section key registry — single source of truth for flatten logic
-# ---------------------------------------------------------------------------
-
 _POLLING_KEYS = [scan_interval_option_key(g["key"]) for g in POLLING_GROUP_DEFINITIONS]
 
 _SECTION_KEYS: dict[str, list[str]] = {
@@ -136,10 +132,6 @@ _SECTION_KEYS: dict[str, list[str]] = {
         CONF_PUFFER_MITTE_UNTEN_NODE_ID,
     ],
 }
-
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
 
 
 async def _get_hostname_from_host_ip(host_ip: str) -> str | None:
@@ -196,11 +188,6 @@ async def _validate_host_connectivity(hass: core.HomeAssistant, host_ip: str) ->
     return False
 
 
-# ---------------------------------------------------------------------------
-# Common flow mixin — shared schema, flatten, and step logic
-# ---------------------------------------------------------------------------
-
-
 class HdgBoilerCommonFlow:
     """Mixin providing the shared options/component schema for config and options flows."""
 
@@ -240,10 +227,6 @@ class HdgBoilerCommonFlow:
         """Persist the collected options. Overridden by each subclass."""
         raise NotImplementedError
 
-    # ------------------------------------------------------------------
-    # Schema builder
-    # ------------------------------------------------------------------
-
     def _build_options_schema(self) -> vol.Schema:
         """Build the options schema with collapsible sections."""
         opts = self._get_current_options()
@@ -267,7 +250,6 @@ class HdgBoilerCommonFlow:
                 cfg["unit_of_measurement"] = unit
             return NumberSelector(NumberSelectorConfig(**cast(Any, cfg)))
 
-        # Section: Polling intervals
         polling_fields: dict[Any, Any] = {}
         for group in POLLING_GROUP_DEFINITIONS:
             key = scan_interval_option_key(group["key"])
@@ -275,7 +257,6 @@ class HdgBoilerCommonFlow:
                 vol.Optional(key, default=get(key, group["default_interval"]))
             ] = num(MIN_SCAN_INTERVAL, MAX_SCAN_INTERVAL, unit="s")
 
-        # Section: Connection
         connection_fields: dict[Any, Any] = {
             vol.Optional(
                 CONF_API_TIMEOUT, default=get(CONF_API_TIMEOUT, DEFAULT_API_TIMEOUT)
@@ -292,7 +273,6 @@ class HdgBoilerCommonFlow:
             ): num(MIN_FALLBACK_PING_INTERVAL, MAX_FALLBACK_PING_INTERVAL, unit="s"),
         }
 
-        # Section: Logging
         logging_fields: dict[Any, Any] = {
             vol.Required(
                 CONF_LOG_LEVEL, default=get(CONF_LOG_LEVEL, DEFAULT_LOG_LEVEL)
@@ -315,7 +295,6 @@ class HdgBoilerCommonFlow:
             ): TextSelector(),
         }
 
-        # Section: Advanced
         advanced_fields: dict[Any, Any] = {
             vol.Optional(
                 CONF_POLLING_PREEMPTION_TIMEOUT,
@@ -362,7 +341,6 @@ class HdgBoilerCommonFlow:
             ),
         }
 
-        # Section: Component groups (optional hardware / boiler packages).
         # One toggle per installable package — never combine independent options.
         components_fields: dict[Any, Any] = {
             vol.Optional(conf, default=get(conf, default_enabled)): BooleanSelector()
@@ -392,7 +370,6 @@ class HdgBoilerCommonFlow:
             ): TextSelector(),
         }
 
-        # Section: A18 Modbus side channel (optional, off by default).
         a18_fields: dict[Any, Any] = {
             vol.Optional(
                 CONF_MODBUS_HOST,
@@ -453,10 +430,6 @@ class HdgBoilerCommonFlow:
             }
         )
 
-    # ------------------------------------------------------------------
-    # Flatten nested section data → flat options dict
-    # ------------------------------------------------------------------
-
     @staticmethod
     def _flatten_section_data(user_input: dict[str, Any]) -> dict[str, Any]:
         """Flatten collapsible section data into a flat options dict."""
@@ -470,10 +443,6 @@ class HdgBoilerCommonFlow:
                     elif section_name == "puffer":
                         result[key] = None
         return result
-
-    # ------------------------------------------------------------------
-    # Description placeholders (used in data_description translations)
-    # ------------------------------------------------------------------
 
     @staticmethod
     def _build_description_placeholders() -> dict[str, str]:
@@ -506,11 +475,6 @@ class HdgBoilerCommonFlow:
                 group["default_interval"]
             )
         return result
-
-
-# ---------------------------------------------------------------------------
-# Config flow
-# ---------------------------------------------------------------------------
 
 
 @config_entries.HANDLERS.register(DOMAIN)
@@ -592,11 +556,6 @@ class HdgBoilerConfigFlow(HdgBoilerCommonFlow, config_entries.ConfigFlow):
         return self.async_create_entry(
             title=title, data=self._host_data, options=options
         )
-
-
-# ---------------------------------------------------------------------------
-# Options flow
-# ---------------------------------------------------------------------------
 
 
 class HdgBoilerOptionsFlowHandler(HdgBoilerCommonFlow, config_entries.OptionsFlow):

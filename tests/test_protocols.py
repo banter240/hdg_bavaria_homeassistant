@@ -1,7 +1,7 @@
 """Tests for the WebControl wire formats (V2 and V1 payloads).
 
 Stdlib unittest only - run with:
-    ../.venv/bin/python -m pytest tests/ -q
+    pytest tests/ -q
 
 protocols.py is pure stdlib, but its package __init__ pulls the whole
 integration (HA imports), so the module is loaded directly from its

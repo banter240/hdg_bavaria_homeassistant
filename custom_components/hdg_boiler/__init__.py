@@ -110,7 +110,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HdgConfigEntry) -> bool:
     hdg_entity_registry = HdgEntityRegistry(
         get_sensor_definitions(entry.options), POLLING_GROUP_DEFINITIONS
     )
-    api_access_manager.start(entry)  # Start the worker before awaiting the coordinator
+    api_access_manager.start(entry)
     log_level_threshold = entry.options.get(
         CONF_LOG_LEVEL_THRESHOLD_FOR_CONNECTION_ERRORS,
         DEFAULT_LOG_LEVEL_THRESHOLD_FOR_CONNECTION_ERRORS,
@@ -182,7 +182,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: HdgConfigEntry) -> bool
         integration_data = None
     if not integration_data:
         _LOGGER.warning("Integration data not found for %s on unload.", entry.entry_id)
-        return True  # Should not fail unload if already partially gone
+        return True
 
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:

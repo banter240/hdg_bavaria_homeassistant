@@ -57,7 +57,7 @@ def handle_api_errors[T, **P](
                 f"Connection error during '{func_name}': {err}"
             ) from err
         except HdgApiError:
-            raise  # Re-raise known API errors without modification
+            raise
         except Exception as err:
             duration = time.monotonic() - start_time
             _LOGGER.exception(
@@ -174,12 +174,10 @@ class HdgApiClient:
             response.raise_for_status()
             json_response = await self._parse_response(response)
 
-            # Auto-Discovery Fallback Logic
             if not self._protocol_auto_discovered and isinstance(json_response, dict):
                 status = json_response.get("status")
                 value = json_response.get("value")
                 if status == "error" and value == "nodes is not an array":
-                    # We are using ProtocolV2 on a ProtocolV1 boiler. Switch and retry.
                     _LOGGER.info(
                         "HDG Boiler reported 'nodes is not an array'. "
                         "Automatically switching to Legacy API Protocol (V1)."
@@ -233,7 +231,7 @@ class HdgApiClient:
             self._url_set_value_base, params=params, timeout=self._aiohttp_timeout
         ) as response:
             response_text = await response.text()
-            response.raise_for_status()  # Will raise ClientResponseError for 4xx/5xx
+            response.raise_for_status()
 
             _API_LOGGER.debug(
                 "Successfully set node '%s'. Response: %s",

@@ -36,11 +36,10 @@ _COMMON_UNITS_REGEX: Final = re.compile(
     re.IGNORECASE,
 )
 
-# Datetime formats to attempt parsing, in order of preference.
 _DATETIME_FORMATS: Final[list[str]] = [
-    "%d.%m.%Y %H:%M",  # Standard HDG format
+    "%d.%m.%Y %H:%M",
     "%d.%m.%Y, %H:%M",  # WebControl prints a comma between date and time
-    "%Y-%m-%d %H:%M:%S%z",  # ISO-like format with timezone
+    "%Y-%m-%d %H:%M:%S%z",
 ]
 
 
@@ -51,7 +50,6 @@ def _normalize_numeric_string(value_str: str) -> str:
     has_comma = "," in value_str
 
     if has_dot and has_comma:
-        # If both are present, assume the last one is the decimal separator.
         return (
             value_str.replace(".", "").replace(",", ".")
             if value_str.rfind(",") > value_str.rfind(".")
@@ -134,7 +132,6 @@ def _parse_datetime(
     for fmt in _DATETIME_FORMATS:
         try:
             if "%z" in fmt:
-                # Handle timezone offsets with or without colon
                 val_for_fmt = value
                 if ":" in val_for_fmt[-6:]:
                     val_for_fmt = val_for_fmt[:-3] + val_for_fmt[-2:]
@@ -144,7 +141,7 @@ def _parse_datetime(
             dt_naive = datetime.strptime(value, fmt)
             return dt_naive.replace(tzinfo=source_tz)
         except ValueError:
-            continue  # Try the next format
+            continue
 
     _LOGGER.warning(
         "%sCould not parse '%s' as datetime with known formats.", log_prefix, value
@@ -253,7 +250,7 @@ def parse_sensor_value(
     )
 
     if parser is None:
-        return cleaned_value  # Return raw or cleaned value if no parser found
+        return cleaned_value
 
     try:
         return parser(

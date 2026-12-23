@@ -3,13 +3,13 @@
 Sources:
   * Lambda "MODBUS-PROTOKOLL Version 1.0" (2026) - the HDG A18 is a
     Lambda OEM device
-  * Verified against a live register dump of the plant, 2026-11-13
+  * Verified against a register dump of an A18
 
 Register address = index * 1000 + subindex * 100 + datapoint
   index 0 = general, 1 = heat pump (subindex 0 = first heat pump)
 
-Deviations from the document are marked EMPIRICAL and checked on the
-live system. Register 1014 is undefined in the document and never read.
+Deviations from the document are marked EMPIRICAL and checked against
+the hardware. Register 1014 is undefined in the document and never read.
 """
 
 from __future__ import annotations

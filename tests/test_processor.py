@@ -2,10 +2,9 @@
 
 Stdlib only - the coordinator is stubbed with the exact surface the
 processor uses (entry.options, data, optimistic, registry lookup,
-update_node). Behavior verified against a live probe run of
-process_api_items.
+update_node).
 
-    ../.venv/bin/python -m pytest tests/ -q
+    pytest tests/ -q
 """
 
 from __future__ import annotations

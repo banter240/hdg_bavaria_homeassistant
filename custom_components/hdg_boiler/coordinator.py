@@ -100,7 +100,7 @@ class HdgDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._polling_state = PollingState()
         self.optimistic = HdgOptimisticManager()
 
-        # Pending debounce timers and their last value: {node_id: (cancel_fn, value, name)}
+        # {node_id: (cancel_fn, value, name)}
         self._pending_set_timers: dict[str, tuple[CALLBACK_TYPE, str, str]] = {}
 
         # Debounced backfill poll for nodes that register after the first
@@ -409,7 +409,6 @@ class HdgDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if poll_all:
                 self._last_poll_all_success = False
             self._on_connection_failure()
-            # Return cached data so entities keep their last values while offline.
             return self.data
 
         return self.data
@@ -462,8 +461,6 @@ class HdgDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_backfill_poll(self, groups: list[str]) -> None:
         """Poll only the affected groups at medium priority, then push data."""
-        # The regular scheduler keeps retrying failed groups; push whatever
-        # arrived so far.
         with contextlib.suppress(HdgApiError):
             await self._concurrently_fetch_groups(groups, ApiPriority.MEDIUM)
         self.async_set_updated_data(self.data)

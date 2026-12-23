@@ -196,7 +196,7 @@ DEFAULT_MODBUS_SLAVE_ID: Final[int] = 1
 MIN_MODBUS_SLAVE_ID: Final[int] = 0
 MAX_MODBUS_SLAVE_ID: Final[int] = 255
 
-# Word order of 32-bit Modbus counters; verified low-first on the live A18.
+# Word order of 32-bit Modbus counters; verified low-first on the A18.
 INT32_LOW_FIRST: Final[str] = "low_first"
 INT32_HIGH_FIRST: Final[str] = "high_first"
 DEFAULT_MODBUS_INT32_ORDER: Final[str] = INT32_LOW_FIRST

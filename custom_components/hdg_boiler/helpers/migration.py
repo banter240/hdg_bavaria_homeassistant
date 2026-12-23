@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-# Ordered list of (target_version, migration_fn) pairs.
-# Each step runs when entry.version < target_version.
-# Add new steps here when the config entry schema changes.
+# Ordered (target_version, migration_fn) pairs; a step runs when
+# entry.version < target_version.
 MIGRATION_STEPS: list[tuple[int, Any]] = []

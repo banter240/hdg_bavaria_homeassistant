@@ -1,10 +1,9 @@
 """Pytest configuration bridging two test worlds.
 
-The shared venv runs the stdlib suites (a18 backend, wire formats);
-it must never trip over the missing HA harness. The harness venv in
-dev/tmp/phacc (which pins its own homeassistant release) runs the
-setup/flow suite; it opens no sockets, unlike the a18 client tests
-that PHACC's socket gatekeeper would block.
+The plain venv runs the stdlib suites (a18 backend, wire formats) and
+must never trip over the missing HA harness. A venv with the HA test
+harness runs the setup/flow suite; it opens no sockets, unlike the a18
+client tests that the harness socket gatekeeper would block.
 """
 
 from __future__ import annotations
@@ -13,8 +12,8 @@ from collections.abc import Generator
 
 import pytest
 
-# The shared venv exposes a namespace-package phantom for this name
-# (__file__ is None), so the real plugin module is what gets probed.
+# Some venvs expose a namespace-package phantom for this name
+# (__file__ is None), so probe the real plugin module instead.
 harness_ok = False
 try:
     import importlib.util
@@ -26,7 +25,7 @@ except ImportError:
 
 pytest_plugins = ["pytest_homeassistant_custom_component"] if harness_ok else []
 # Two worlds, kept apart:
-#   shared venv (no harness): stdlib suites only; HA suites need the
+#   plain venv (no harness): stdlib suites only; HA suites need the
 #   hass fixture and cannot collect.
 #   harness venv: its socket gatekeeper blocks the a18 client tests and
 #   its clock patching breaks the monotonic-based optimistic tests, so

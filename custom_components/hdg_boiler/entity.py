@@ -165,7 +165,6 @@ class HdgNodeEntity(HdgBaseEntity):
 
         super().__init__(coordinator=coordinator, unique_id_suffix=unique_id_suffix)
 
-        # Set attributes only if they exist in the description
         if hasattr(description, "state_class"):
             self._attr_state_class = description.state_class
         if hasattr(description, "device_class"):

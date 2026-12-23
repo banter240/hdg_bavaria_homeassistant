@@ -90,7 +90,6 @@ def _validate_step(
             )
         return
 
-    # Use an epsilon for robust floating-point comparison
     epsilon = Decimal("1e-9")
     remainder = (value - min_val) % step
 

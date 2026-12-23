@@ -1,9 +1,9 @@
 """Automated setup tests: config flow, options flow, duplicate protection.
 
 Requires the HA test harness (pytest-homeassistant-custom-component), which
-pins its own homeassistant release. Run with the isolated harness venv:
+pins its own homeassistant release. Run with:
 
-    dev/tmp/phacc/venv/bin/python -m pytest tests/test_ha_setup.py -q
+    pytest tests/test_ha_setup.py -q
 """
 
 from __future__ import annotations

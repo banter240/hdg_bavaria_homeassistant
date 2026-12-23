@@ -3,7 +3,7 @@
 Instantiates real entities against a stub coordinator and the real
 registry/definitions. Run with:
 
-    dev/tmp/phacc/venv/bin/python -m pytest tests/test_entities.py -q
+    pytest tests/test_entities.py -q
 """
 
 from __future__ import annotations

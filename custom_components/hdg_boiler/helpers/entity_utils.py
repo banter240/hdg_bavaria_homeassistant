@@ -36,7 +36,7 @@ def create_entity_description(
     """Create a platform-specific EntityDescription from a sensor definition."""
     base_kwargs = {
         "key": translation_key,
-        "name": None,  # Use translation key for localization
+        "name": None,
         "translation_key": translation_key,
         "icon": entity_definition.get("icon"),
         "device_class": entity_definition.get("ha_device_class"),

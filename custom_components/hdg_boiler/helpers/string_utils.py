@@ -20,7 +20,6 @@ __all__ = [
     "normalize_hdg_node_id",
 ]
 
-# Only strips the suffix if the preceding part is numeric (avoids false matches on non-node strings).
 _SUFFIX_PATTERN = re.compile(
     rf"^(\d+)[{''.join(KNOWN_HDG_API_SETTER_SUFFIXES)}]?$", re.IGNORECASE
 )

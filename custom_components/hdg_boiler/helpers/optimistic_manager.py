@@ -15,20 +15,7 @@ from ..const import OPTIMISTIC_GRACE_PERIOD_S
 
 
 class HdgOptimisticManager:
-    """Track optimistic state for SET_NODE operations.
-
-    Usage:
-        # Coordinator, before queuing SET_NODE:
-        self.optimistic.set(node_id, value)
-
-        # Entity, when reading state:
-        if (opt := coordinator.get_optimistic_value(node_id)) is not None:
-            return opt  # Show optimistic value
-        return coordinator.data[node_id]  # Fall back to polled value
-
-        # Executor, in finally block:
-        self.optimistic.clear(node_id)  # Always cleanup after SET
-    """
+    """Track optimistic state for SET_NODE operations."""
 
     def __init__(self) -> None:
         """Initialize the optimistic state store."""

@@ -1,7 +1,7 @@
 """Tests for the optimistic SET state manager.
 
-Pure stdlib. Run with the shared venv:
-    ../.venv/bin/python -m pytest tests/ -q
+Pure stdlib. Run with:
+    pytest tests/ -q
 """
 
 from __future__ import annotations

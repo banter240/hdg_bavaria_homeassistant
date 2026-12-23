@@ -1,7 +1,7 @@
 """Tests for the HDG A18 backend: decoding, client, start counter, polling.
 
 Stdlib unittest only - run with:
-    ../.venv/bin/python -m unittest discover -s tests
+    python -m unittest discover -s tests
 """
 
 from __future__ import annotations
@@ -23,8 +23,7 @@ import a18.polling as polling
 import a18.registers as rg
 from a18.start_counter import StartCounter
 
-# Register dump of the plant, 2026-11-13 (last readout of the
-# lambda_heat_pumps integration).
+# Sample register dump used as the decode fixture.
 LIVE_DUMP: Final[dict[int, int]] = {
     0: 0,
     1: 1,
@@ -252,7 +251,7 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
 
 
 class StartCounterTests(unittest.TestCase):
-    """Counting rule against the Lambda status sequence (2026-11-13)."""
+    """Counting rule against the Lambda status sequence."""
 
     # 5-minute polling; defrost cycles with restart, two real starts
     SEQUENCE: ClassVar[list[str]] = (

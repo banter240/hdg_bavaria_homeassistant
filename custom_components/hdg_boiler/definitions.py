@@ -80,7 +80,7 @@ def _create_sensor_definition(
     ha_native_unit_of_measurement: str | None = None,
     ha_state_class: SensorStateClass | None = None,
     icon: str | None = None,
-    writable: bool = False,  # Default to False
+    writable: bool = False,
     entity_category: EntityCategory | None = None,
     setter_type: str | None = None,
     setter_min_val: float | None = None,
@@ -548,7 +548,7 @@ def create_select_entity(
         translation_key=key,
         polling_group=polling_group,
         hdg_data_type="10",
-        parse_as_type="text",  # Select values are raw strings; no enum-key mapping needed
+        parse_as_type="text",
         ha_platform="select",
         writable=True,
         entity_category=entity_category,

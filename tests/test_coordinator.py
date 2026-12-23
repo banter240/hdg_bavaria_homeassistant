@@ -1,9 +1,9 @@
 """Tests for coordinator internals: scheduling, retry backoff, debounced writes.
 
 Needs the HA harness (real HomeAssistant fixture for the
-DataUpdateCoordinator base class). Run with the harness venv:
+DataUpdateCoordinator base class), e.g.:
 
-    dev/tmp/phacc/venv/bin/python -m pytest tests/test_coordinator.py -q
+    pytest tests/test_coordinator.py -q
 """
 
 from __future__ import annotations
