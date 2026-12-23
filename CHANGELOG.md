@@ -1,3 +1,137 @@
+## [2.2.0-dev.3](https://github.com/banter240/hdg_bavaria_homeassistant/compare/v2.2.0-dev.2...v2.2.0-dev.3) (2026-12-23)
+
+### ✨ New Features
+
+* feat(hdg_boiler): add the A18 Modbus side channel for the Lambda OEM heat pump
+
+  Integrate the HDG A18 (Lambda OEM) as a read-only Modbus TCP side channel
+  alongside the WebControl API, behind the optional 'a18_modbus' component
+  group (off by default).
+
+  - stdlib-only backend (hdg_boiler.a18): register map, Modbus TCP client
+    with on-demand reconnect, poll-group scheduling, compressor start
+    counter; 24 unit tests
+  - side channel: group_a18_fast/medium/slow polls bypass the HTTP path,
+    register retention keeps slow values alive between their own polls,
+    block reads fall back to per-register reads on exception replies
+  - entities: 32 sensors/binary sensors via the existing definition
+    factories, fed from pseudo nodes (a18:<key>)
+  - config flow: collapsed a18_modbus section (port, slave ID, int32 word
+    order) plus enable toggle; polling intervals ride the generic options
+  - translations: en/de entity names, section labels, selector options
+  - README: two heat pump views explained (WebControl refrigerant cycle vs
+    Lambda energy counters/COP), component toggles, FAQ entry
+
+  The write path stays unwired: nothing can send values to the heat pump.
+  The Lambda register map is confidential derived data — do not publish.
+* feat(hdg_boiler): add the buffer reloading nodes 24011 and 24027
+
+  24027 is a temperature sensor (puffer_umladung_quelle, °C, fast group),
+  24011 an enum sensor (puffer_umladesystem) with the four
+  PUFFER_UMLADESYSTEM states mapped to translation keys:
+  nicht_aktiv, reihenschaltung, umladung, notkuehlung. Both ship with de/en
+  translations.
+
+  The gitleaks generic-api-key rule mistakes the German label
+  "reihenschaltung" for a secret in the enum map; allowlist it.
+* feat(hdg_boiler): add the component groups and partner-guarded thresholds
+
+  Three optional component groups form the plant-type layout: the heat
+  pump group (78 entities covering operating state, refrigerant circuit,
+  hydraulic module, buffer charge thresholds, heating element, and
+  energy/hour counters), the feuerung group for combustion-only entities
+  a heat-pump installation cannot serve, and the deduplicated group
+  wiring shared by both.
+
+  The six buffer charge threshold number entities carry a cross-field
+  guard enforcing the WebControl rule that 'Aus' must sit at least 2 K
+  above 'Ein', applied on both the entity UI and the set_node_value
+  service. The plant-type dropdown in the config flow now ships its
+  option labels through a selector translation key and a top-level
+  selector block, fixing raw kessel/waermepumpe/hybrid keys shown in
+  both languages.
+* feat(hdg_boiler): expose system warnings and the buffer charge level
+
+  Two nodes that had no entity despite being in the WebControl data:
+
+  - 20029 delivers a numeric text value but had no entity, forcing users
+    onto custom REST polling. Ships as a diagnostic text sensor in group
+    5 with de/en translations.
+  - The web interface displays "Puffer-Ladegrad" from node 22051
+    (#TNRGAPUFFERLADEGRAD). The INFO nodes 24019/24023 can diverge from it
+    on combi buffers, leaving no matching sensor.
+
+  Fixes #71
+
+### 🐛 Bug Fixes
+
+* fix(hdg_boiler): harden the A18 side channel setup and start counter
+
+  Four fixes around the A18 channel, all from live field reports:
+
+  - The side channel dialed the WebControl host for Modbus TCP, but the
+    Lambda controller is a separate device with its own address on typical
+    installations. Add an optional modbus_host setting to the a18_modbus
+    section; an empty value keeps the WebControl-host fallback. The host
+    is redacted from diagnostics.
+  - The options flow's number selectors hand floats (502.0, 1.0) to the
+    stored options, and the client packs the unit id into a single byte,
+    so setup failed for entries configured through the dialog. Cast both
+    values at the boundary.
+  - The first refresh ran before the side channel existed, so all A18
+    poll groups returned empty-but-successful and their entities stayed
+    unavailable until each group's first scheduled poll (medium after
+    300s, slow after 900s). Create and load the channel first, then hand
+    it to the coordinator factory so the initial refresh covers every
+    group.
+  - Move wp_status (1002) into the fast register block, so the start
+    counter samples every 30s instead of every 5min and cannot miss a stop
+    shorter than the medium interval. Give the compressor-starts sensor
+    the unit 'Starts': utility meters inherit the source unit, and adding
+    one later would trigger the 'unit of measurement has changed' repair
+    for every user who already built helpers on the unitless source.
+* fix(hdg_boiler): poll backfilled groups, parse comma datetimes, resolve skips
+
+  Three fixes from field reports:
+
+  - Entities enabled after setup (fresh installs with disabled-by-default
+    entities, runtime UI enables) waited out their group's scan interval
+    before receiving data, which can be hours for group 4/5. The
+    coordinator now debounces registrations of dataless nodes and
+    backfills only the affected groups at medium priority once the burst
+    settles.
+  - The WebControl renders statistic timestamps as 'DD.MM.YYYY, HH:MM'
+    (comma between date and time, no seconds), which the parser rejected,
+    leaving wp_stat_start_reset (31035) and wp_stat_start_inbetriebnahme
+    (31036) unavailable. Add the format to _DATETIME_FORMATS.
+  - When a newer SET superseded a queued request, the worker skipped it
+    without resolving its future, leaving the setter coroutine blocked
+    forever. Cancel the future instead, like the shutdown drain does.
+* fix(hdg_boiler): retry setup when the WebControl is unreachable
+
+  The first refresh raises UpdateFailed, but async_setup_entry only caught
+  ConfigEntryNotReady — the UpdateFailed escaped, parked the entry in
+  SETUP_ERROR (no auto-retry, manual reload needed). Observed live on an
+  install with the boiler offline. Convert UpdateFailed to
+  ConfigEntryNotReady so HA's own backoff keeps retrying, and pin the
+  behavior with a harness regression test asserting SETUP_RETRY.
+
+### 📚 Documentation
+
+* docs: add example automations and the quality scale readiness tracker
+
+  Four ready-to-copy automation recipes built only from entities the
+  integration actually ships (verified against the definitions and
+  translations): an a18 fault notification, a daily utility meter on the
+  compressor starts, a plausibility check cross-referencing the
+  WebControl lifetime counters against the Modbus energy counters, and a
+  solar collector stagnation watch.
+
+  quality_scale.yaml tracks each tier expectation as a checklist inside
+  the integration, every entry citing codebase evidence. Custom
+  integrations never carry an official badge (Core-only); this file keeps
+  the gaps visible.
+
 ## [2.2.0-dev.2](https://github.com/banter240/hdg_bavaria_homeassistant/compare/v2.2.0-dev.1...v2.2.0-dev.2) (2026-10-30)
 
 ### ✨ New Features
