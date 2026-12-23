@@ -2460,6 +2460,19 @@ SENSOR_DEFINITIONS: Final[dict[str, SensorDefinition]] = {
         icon="mdi:propane-tank-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
+    "puffer_umladesystem": create_enum_sensor(
+        key="puffer_umladesystem",
+        node_id="24011T",
+        polling_group=POLLING_GROUP_2_KEY,
+        icon="mdi:sync-circle",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    "puffer_umladung_quelle": create_temp_sensor(
+        key="puffer_umladung_quelle",
+        node_id="24027T",
+        polling_group=POLLING_GROUP_1_KEY,
+        icon="mdi:thermometer",
+    ),
     "puffer_energie_max": create_energy_sensor(
         key="puffer_energie_max",
         node_id="24016T",

@@ -1728,6 +1728,18 @@
       "puffer_temperatur_unten": {
         "name": "Puffer Temperatur Unten"
       },
+      "puffer_umladesystem": {
+        "name": "Puffer Umladesystem",
+        "state": {
+          "nicht_aktiv": "Nicht aktiv",
+          "reihenschaltung": "Reihenschaltung",
+          "umladung": "Umladung",
+          "notkuehlung": "Notkühlung"
+        }
+      },
+      "puffer_umladung_quelle": {
+        "name": "Puffer Umladung Quelle Temperatur"
+      },
       "puffer_vorlauf_extern": {
         "name": "Puffer Vorlauf Extern"
       },

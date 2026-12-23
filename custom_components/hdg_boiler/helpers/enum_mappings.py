@@ -147,6 +147,12 @@ HDG_ENUM_TEXT_TO_KEY_MAPPINGS: Final[dict[str, dict[str, str]]] = {
     **{f"solar_zone_{i}": dict(_SOLAR_ZONE_ZUORDNUNG) for i in range(1, 4)},
     "solar_invertierung_ventil_1_aktivieren": dict(_JA_NEIN),
     "solar_invertierung_ventil_2_aktivieren": dict(_JA_NEIN),
+    "puffer_umladesystem": {
+        "nicht aktiv": "nicht_aktiv",
+        "Reihenschaltung": "reihenschaltung",
+        "Umladung": "umladung",
+        "Notkühlung": "notkuehlung",
+    },
     "solar_solaranlage": {
         "KEINE": "keine",
         "BRAUCHWASSER": "brauchwasser",

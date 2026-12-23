@@ -25,3 +25,8 @@
       description = "Allow Python helper function names used as dict values in definitions.py"
       regexes = ['_with_group']
       paths = ['custom_components/hdg_boiler/definitions.py']
+
+    [[rules.allowlists]]
+      description = "Allow German enum labels in the HDG enum text-to-key maps"
+      regexes = ['reihenschaltung']
+      paths = ['custom_components/hdg_boiler/helpers/enum_mappings.py']

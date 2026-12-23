@@ -1728,6 +1728,18 @@
       "puffer_temperatur_unten": {
         "name": "Buffer Temperature Bottom"
       },
+      "puffer_umladesystem": {
+        "name": "Buffer Reloading System",
+        "state": {
+          "nicht_aktiv": "Not active",
+          "reihenschaltung": "Series connection",
+          "umladung": "Reloading",
+          "notkuehlung": "Emergency cooling"
+        }
+      },
+      "puffer_umladung_quelle": {
+        "name": "Buffer Reload Source Temperature"
+      },
       "puffer_vorlauf_extern": {
         "name": "Buffer Flow External"
       },
